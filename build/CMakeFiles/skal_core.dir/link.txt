@@ -1,2 +1,0 @@
-/usr/bin/ar qc libskal_core.a CMakeFiles/skal_core.dir/src/skal_kinds.f90.o CMakeFiles/skal_core.dir/src/skal_parallel.F90.o CMakeFiles/skal_core.dir/src/skal_harmonics.f90.o CMakeFiles/skal_core.dir/src/skal_skf.f90.o CMakeFiles/skal_core.dir/src/skal_geometry.f90.o CMakeFiles/skal_core.dir/src/skal_model.f90.o CMakeFiles/skal_core.dir/src/skal_response.f90.o CMakeFiles/skal_core.dir/src/skal_sternheimer.f90.o CMakeFiles/skal_core.dir/src/skal_dftb.f90.o CMakeFiles/skal_core.dir/src/skal_md.f90.o CMakeFiles/skal_core.dir/src/skal_banner.f90.o
-/usr/bin/ranlib libskal_core.a
