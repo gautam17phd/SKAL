@@ -1,0 +1,19 @@
+! Twisted MoS2/MoSe2 (225 atoms, R+16.1 deg): both layers' K valleys fold onto Gamma of this cell.
+! Dense diagonalisation: 2550 states. Use mpirun for several k-points.
+&skal_input
+  task = 'response'
+  geometry = 'MoS2_MoSe2_R+16.10_225at.gen'
+  skf_prefix = 'qn13-main/'
+  species = 'Mo', 'S', 'Se'
+  lmax = 'd', 'p', 'p'
+  soc = .true.
+  soc_xi(:,1) = 0, 0, 0.00339, 0
+  soc_xi(:,2) = 0, 0.00292, 0, 0
+  soc_xi(:,3) = 0, 0.01263, 0, 0
+  nk = 1
+  klist = 0, 0, 0
+  nshow = 8
+  layer_gap = 2.5
+  out_prefix = 'R16_225'
+  verbose = 1
+/

@@ -1,0 +1,18 @@
+! Monolayer MoS2 band structure with SOC (qn13). Run: skal mos2_bands.in
+&skal_input
+  task = 'bands'
+  geometry = 'mos2.gen'
+  skf_prefix = 'qn13-main/'          ! files qn13-main/Mo-S.skf etc.
+  species = 'Mo', 'S'
+  lmax = 'd', 'p'
+  soc = .true.
+  soc_xi(:,1) = 0, 0, 0.00339, 0     ! Mo: s p d f (hartree)
+  soc_xi(:,2) = 0, 0.00292, 0, 0     ! S
+  npath = 4
+  kpath = 0,0,0,  -0.5,0,0,  -0.333333333333333,0.333333333333333,0,  0,0,0
+  labels = 'G', 'M', 'K', 'G'        ! this M is adjacent to this K (sigma+ valley)
+  npts = 60
+  grid = 12, 12, 1
+  out_prefix = 'mos2'
+  verbose = 1
+/

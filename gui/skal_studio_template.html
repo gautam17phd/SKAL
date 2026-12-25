@@ -1,0 +1,611 @@
+<title>SKAL Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: workbench — header with two tabs; Input = form | live namelist; Results = loader, bands, tables, map */
+:root {
+  --bg: #f3f5f7; --surface: #ffffff; --ink: #17212b; --muted: #5b6875; --line: #d9dfe5;
+  --accent: #1d5d86; --accent-ink: #ffffff; --soft: #e8eef3;
+  --up: #c0432c; --down: #2a64a8; --zero: #b9c2ca; --warn: #9a6200;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1418; --surface: #161d23; --ink: #e4e9ee; --muted: #9aa7b3; --line: #2a343d;
+  --accent: #6aaedb; --accent-ink: #0b1218; --soft: #1c2630;
+  --up: #ef7d64; --down: #6ea6e8; --zero: #4a5560; --warn: #e0a84a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1418; --surface: #161d23; --ink: #e4e9ee; --muted: #9aa7b3; --line: #2a343d;
+  --accent: #6aaedb; --accent-ink: #0b1218; --soft: #1c2630;
+  --up: #ef7d64; --down: #6ea6e8; --zero: #4a5560; --warn: #e0a84a; color-scheme: dark }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid var(--line); padding-block: 22px 12px; }
+.brand h1 { font-family: var(--font-head); font-weight: 600; font-size: 26px; letter-spacing: .02em; margin: 0; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 8px; }
+.tabs button { font: 500 13px var(--font-ui); border: 0; background: transparent; color: var(--muted);
+  padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h2 { font-family: var(--font-head); font-weight: 600; font-size: 17px; margin: 0; letter-spacing: .01em; }
+h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+  display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 160px; }
+.field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+input[type=text], input[type=number], select, textarea { font: 14px var(--font-ui); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%; min-width: 0; }
+textarea { font-family: var(--font-mono); font-size: 13px; resize: vertical; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.hint { color: var(--muted); font-size: 12px; margin: 0; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.sp-table { width: 100%; border-collapse: collapse; }
+.sp-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: left; padding: 4px 6px; font-weight: 600; }
+.sp-table td { padding: 3px 4px; }
+.sp-table input, .sp-table select { padding: 5px 6px; }
+.btn { font: 500 13px var(--font-ui); border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 7px 12px; border-radius: 6px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 4px 9px; font-size: 12px; }
+pre.nml { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+  font: 13px/1.55 var(--font-mono); overflow-x: auto; white-space: pre; min-height: 360px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; display: flex; flex-wrap: wrap;
+  gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); }
+.drop.over { border-color: var(--accent); background: var(--soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 12px var(--font-mono); padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--ink); }
+.chip.example { background: transparent; border: 1px solid var(--warn); color: var(--warn); font-family: var(--font-ui); }
+canvas { width: 100%; display: block; }
+.scroll { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 12.5px; }
+table.data th { font-family: var(--font-ui); font-size: 12px; letter-spacing: .02em; color: var(--muted);
+  text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); font-weight: 600; white-space: nowrap; }
+table.data td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data tbody tr { cursor: pointer; }
+table.data tbody tr:hover { background: var(--soft); }
+table.data tr.sel-v td { box-shadow: inset 3px 0 0 var(--down); background: var(--soft); }
+table.data tr.sel-c td { box-shadow: inset 3px 0 0 var(--up); background: var(--soft); }
+table.data tr.gap td { border-bottom: 2px solid var(--muted); }
+.spin { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.gx { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.gx div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.gx b { display: block; font: 600 20px var(--font-mono); }
+.gx span { font-size: 12px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.kgroup { font-family: var(--font-ui); font-weight: 600; color: var(--ink); text-align: left !important; background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>SKAL Studio</h1>
+      <p>Input builder and results viewer for SKAL, the Slater–Koster Atomistic Library</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-input" aria-selected="true" aria-controls="view-input">Input</button>
+      <button role="tab" id="tab-results" aria-selected="false" aria-controls="view-results">Results</button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== INPUT -->
+  <section id="view-input" role="tabpanel" aria-labelledby="tab-input" class="grid2">
+    <div class="panel">
+      <div class="row">
+        <div class="field"><label for="task">Task</label>
+          <select id="task">
+            <option value="bands">bands: band structure along a path</option>
+            <option value="response">response: band-edge L, g, Berry curvature, optics</option>
+            <option value="berrymap">berrymap: Berry curvature map and Chern number</option>
+            <option value="stern_check">stern_check: Sternheimer vs full sum</option>
+          </select></div>
+        <div class="field"><label for="out_prefix">Output prefix</label><input type="text" id="out_prefix" value="mos2"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="geometry">Geometry (DFTB+ gen file)</label><input type="text" id="geometry" value="mos2.gen"></div>
+        <div class="field"><label for="skf_prefix">SK file prefix</label><input type="text" id="skf_prefix" value="qn13-main/"></div>
+        <div class="field" style="flex:0 1 90px"><label for="skf_separator">Separator</label><input type="text" id="skf_separator" value="-"></div>
+        <div class="field" style="flex:0 1 90px"><label for="skf_suffix">Suffix</label><input type="text" id="skf_suffix" value=".skf"></div>
+      </div>
+
+      <div class="toolbar">
+        <h3>Species and spin–orbit constants</h3>
+        <div class="row" style="gap:8px; align-items:center">
+          <label class="check"><input type="checkbox" id="soc" checked> SOC</label>
+          <select id="xi_unit" aria-label="Unit of the SOC constants" style="width:auto">
+            <option value="mHa">mHa</option><option value="Ha">Ha</option><option value="eV">eV</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll">
+        <table class="sp-table" id="sp-table">
+          <thead><tr><th>Element</th><th>l<sub>max</sub></th><th>ξ s</th><th>ξ p</th><th>ξ d</th><th>ξ f</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div><button class="btn small" id="add-sp">Add element</button></div>
+
+      <div id="opts-bands" class="panel" style="padding:12px; background:var(--bg)">
+        <h3>k-path (fractional, 60° hexagonal cell as in mos2.gen)</h3>
+        <div class="row">
+          <div class="field"><label for="path_preset">Preset</label>
+            <select id="path_preset">
+              <option value="sigplus">Γ–M–K–Γ, K = (−1/3, 1/3): σ+ valley of mos2.gen</option>
+              <option value="sigminus">Γ–M–K–Γ, K = (1/3, −1/3)</option>
+              <option value="kpgk">K′–Γ–K</option>
+              <option value="custom">Custom</option>
+            </select></div>
+          <div class="field" style="flex:0 1 110px"><label for="npts">Points / segment</label><input type="number" id="npts" value="60" min="2"></div>
+          <div class="field" style="flex:0 1 150px"><label for="grid">Fermi-level grid</label><input type="text" id="grid" value="12 12 1"></div>
+        </div>
+        <div class="field"><label for="path_text">Path: one corner per line, label k1 k2 k3</label>
+          <textarea id="path_text" rows="4"></textarea></div>
+      </div>
+
+      <div id="opts-k" class="panel" style="padding:12px; background:var(--bg)" hidden>
+        <h3>k-points</h3>
+        <div class="row">
+          <div class="field"><label for="k_preset">Preset</label>
+            <select id="k_preset">
+              <option value="kkp">K and K′</option>
+              <option value="gamma">Γ only (folded supercells)</option>
+              <option value="custom">Custom</option>
+            </select></div>
+          <div class="field" style="flex:0 1 120px" id="f-nshow"><label for="nshow">States per side</label><input type="number" id="nshow" value="4" min="1"></div>
+          <div class="field" style="flex:0 1 120px" id="f-nwin" hidden><label for="nwin">Window size</label><input type="number" id="nwin" value="16" min="4"></div>
+          <div class="field" style="flex:0 1 120px" id="f-lgap"><label for="layer_gap">Layer gap (Å)</label><input type="number" id="layer_gap" value="2.5" step="0.1"></div>
+        </div>
+        <div class="field"><label for="k_text">One k-point per line: k1 k2 k3</label><textarea id="k_text" rows="3"></textarea></div>
+      </div>
+
+      <div id="opts-map" class="panel" style="padding:12px; background:var(--bg)" hidden>
+        <h3>Berry curvature map</h3>
+        <div class="row">
+          <div class="field"><label for="kvalley">Valley K (fractional)</label><input type="text" id="kvalley" value="0.333333333333333 -0.333333333333333 0"></div>
+          <div class="field" style="flex:0 1 110px"><label for="map_n">Map points</label><input type="number" id="map_n" value="81" min="5"></div>
+          <div class="field" style="flex:0 1 110px"><label for="chern_n">Chern grid</label><input type="number" id="chern_n" value="48" min="6"></div>
+        </div>
+      </div>
+
+      <div class="field"><label for="potential_file">SCC potentials file (optional, one value per atom in Ha)</label>
+        <input type="text" id="potential_file" value="" placeholder="e.g. potentials.dat"></div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <h2>skal.in</h2>
+        <div class="row" style="gap:8px">
+          <button class="btn primary" id="copy">Copy</button>
+        </div>
+      </div>
+      <pre class="nml" id="nml" tabindex="0"></pre>
+      <p class="hint" id="copy-msg" aria-live="polite">Save as <span class="mono">skal.in</span> and run
+        <span class="mono">skal skal.in</span> or <span class="mono">mpirun -np 8 skal skal.in</span>.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== RESULTS -->
+  <section id="view-results" role="tabpanel" aria-labelledby="tab-results" hidden style="display:flex; flex-direction:column; gap:18px">
+    <div class="drop" id="drop">
+      <div>
+        <strong>Open SKAL output files</strong>
+        <p class="hint">*_bands.dat, *_response.dat, *_optical.dat, *_berry.dat. Files are read in your browser and not uploaded.</p>
+      </div>
+      <div class="row" style="gap:8px; align-items:center">
+        <div class="chips" id="loaded"></div>
+        <label class="btn primary" for="files" style="cursor:pointer">Choose files</label>
+        <input type="file" id="files" multiple accept=".dat,.txt" hidden>
+      </div>
+    </div>
+
+    <div class="panel" id="p-bands">
+      <div class="toolbar">
+        <h2>Band structure</h2>
+        <div class="row" style="gap:10px; align-items:end">
+          <div class="field" style="flex:0 1 90px"><label for="emin">E<sub>min</sub> (eV)</label><input type="number" id="emin" value="-3" step="0.5"></div>
+          <div class="field" style="flex:0 1 90px"><label for="emax">E<sub>max</sub> (eV)</label><input type="number" id="emax" value="3" step="0.5"></div>
+          <label class="check"><input type="checkbox" id="spincolor" checked> Colour by spin</label>
+        </div>
+      </div>
+      <canvas id="bands-canvas" height="420" aria-label="Band structure plot"></canvas>
+      <div class="legend" id="bands-legend"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="toolbar"><h2>Band-edge states</h2><span class="hint">Click a valence and a conduction row</span></div>
+        <div class="gx" id="gx"></div>
+        <div class="scroll"><table class="data" id="resp-table"></table></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar"><h2>Optical transitions</h2><span class="hint">η = +1: σ+ only, −1: σ− only</span></div>
+        <div class="scroll"><table class="data" id="opt-table"></table></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <h2>Berry curvature map</h2>
+        <div class="field" style="flex:0 1 260px"><label for="berry-col">Quantity</label>
+          <select id="berry-col">
+            <option value="2">Ω, all occupied states</option>
+            <option value="3">Ω, top valence state</option>
+            <option value="4">Ω, lowest conduction state</option>
+            <option value="5">Spin Berry curvature</option>
+          </select></div>
+      </div>
+      <canvas id="berry-canvas" height="460" aria-label="Berry curvature map"></canvas>
+      <p class="hint" id="berry-info"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+const EXAMPLE = __EXAMPLE_DATA__;
+const $ = (id) => document.getElementById(id);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const HARTREE_EV = 27.211386245988;
+
+/* ------------------------------------------------------------------ tabs */
+function showTab(which) {
+  const inp = which === "input";
+  $("tab-input").setAttribute("aria-selected", inp); $("tab-results").setAttribute("aria-selected", !inp);
+  $("view-input").hidden = !inp; $("view-results").hidden = inp;
+  if (!inp) redrawAll();
+  try { localStorage.setItem("skal-tab", which); } catch (e) {}
+}
+$("tab-input").onclick = () => showTab("input");
+$("tab-results").onclick = () => showTab("results");
+
+/* ------------------------------------------------------------------ input builder */
+const LMAX = ["s", "p", "d", "f"];
+let species = [
+  { el: "Mo", lmax: "d", xi: [0, 0, 3.39, 0] },
+  { el: "S", lmax: "p", xi: [0, 2.92, 0, 0] },
+];
+function renderSpecies() {
+  const tb = $("sp-table").querySelector("tbody");
+  tb.innerHTML = "";
+  species.forEach((sp, i) => {
+    const tr = document.createElement("tr");
+    const lsel = LMAX.map(l => `<option ${l === sp.lmax ? "selected" : ""}>${l}</option>`).join("");
+    tr.innerHTML = `<td><input type="text" id="sp-el-${i}" value="${sp.el}" aria-label="Element ${i + 1}" style="width:70px"></td>
+      <td><select id="sp-l-${i}" aria-label="lmax of element ${i + 1}" style="width:60px">${lsel}</select></td>
+      ${[0, 1, 2, 3].map(l => `<td><input type="number" step="any" id="sp-xi-${i}-${l}" value="${sp.xi[l]}" aria-label="xi ${LMAX[l]} of element ${i + 1}" style="width:78px"></td>`).join("")}
+      <td><button class="btn small" data-del="${i}" aria-label="Remove element ${i + 1}">Remove</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input,select").forEach(el => el.addEventListener("input", readSpecies));
+  tb.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { species.splice(+b.dataset.del, 1); renderSpecies(); build(); });
+}
+function readSpecies() {
+  species = species.map((sp, i) => ({
+    el: $(`sp-el-${i}`).value.trim(), lmax: $(`sp-l-${i}`).value,
+    xi: [0, 1, 2, 3].map(l => parseFloat($(`sp-xi-${i}-${l}`).value) || 0),
+  }));
+  build();
+}
+$("add-sp").onclick = () => { species.push({ el: "Se", lmax: "p", xi: [0, 12.63, 0, 0] }); renderSpecies(); build(); };
+
+const PATHS = {
+  sigplus: "G 0 0 0\nM -0.5 0 0\nK -0.333333333333333 0.333333333333333 0\nG 0 0 0",
+  sigminus: "G 0 0 0\nM 0.5 0 0\nK 0.333333333333333 -0.333333333333333 0\nG 0 0 0",
+  kpgk: "K' -0.333333333333333 0.333333333333333 0\nG 0 0 0\nK 0.333333333333333 -0.333333333333333 0",
+};
+const KSETS = { kkp: "0.333333333333333 -0.333333333333333 0\n-0.333333333333333 0.333333333333333 0", gamma: "0 0 0" };
+$("path_text").value = PATHS.sigplus;
+$("k_text").value = KSETS.kkp;
+$("path_preset").onchange = () => { const p = $("path_preset").value; if (PATHS[p]) $("path_text").value = PATHS[p]; build(); };
+$("k_preset").onchange = () => { const p = $("k_preset").value; if (KSETS[p]) $("k_text").value = KSETS[p]; build(); };
+
+function xiToHa(v) {
+  const u = $("xi_unit").value;
+  return u === "mHa" ? v / 1000 : u === "eV" ? v / HARTREE_EV : v;
+}
+const fmt = (v) => (v === 0 ? "0" : (+v.toPrecision(8)).toString());
+const q = (s) => `'${s.replace(/'/g, "")}'`;
+const nums = (line) => line.trim().split(/[\s,]+/).filter(Boolean);
+
+function build() {
+  const task = $("task").value;
+  $("opts-bands").hidden = task !== "bands";
+  $("opts-k").hidden = !(task === "response" || task === "stern_check");
+  $("opts-map").hidden = task !== "berrymap";
+  $("f-nshow").hidden = task !== "response"; $("f-lgap").hidden = task !== "response";
+  $("f-nwin").hidden = task !== "stern_check";
+  const L = [];
+  L.push("&skal_input");
+  L.push(`  task = ${q(task)}`);
+  L.push(`  geometry = ${q($("geometry").value)}`);
+  L.push(`  skf_prefix = ${q($("skf_prefix").value)}`);
+  if ($("skf_separator").value !== "-") L.push(`  skf_separator = ${q($("skf_separator").value)}`);
+  if ($("skf_suffix").value !== ".skf") L.push(`  skf_suffix = ${q($("skf_suffix").value)}`);
+  L.push(`  species = ${species.map(s => q(s.el)).join(", ")}`);
+  L.push(`  lmax = ${species.map(s => q(s.lmax)).join(", ")}`);
+  const soc = $("soc").checked;
+  L.push(`  soc = ${soc ? ".true." : ".false."}`);
+  if (soc) species.forEach((s, i) => {
+    const lm = LMAX.indexOf(s.lmax);
+    const xs = s.xi.map((v, l) => (l <= lm ? fmt(xiToHa(v)) : "0"));
+    L.push(`  soc_xi(:,${i + 1}) = ${xs.join(", ")}    ! ${s.el}: s p d f (Ha)`);
+  });
+  if ($("potential_file").value.trim()) L.push(`  potential_file = ${q($("potential_file").value.trim())}`);
+  if (task === "bands") {
+    const rows = $("path_text").value.split("\n").map(nums).filter(r => r.length >= 4);
+    L.push(`  npath = ${rows.length}`);
+    L.push(`  kpath = ${rows.map(r => r.slice(1, 4).join(",")).join(",  ")}`);
+    L.push(`  labels = ${rows.map(r => q(r[0])).join(", ")}`);
+    L.push(`  npts = ${parseInt($("npts").value) || 60}`);
+    L.push(`  grid = ${nums($("grid").value).slice(0, 3).join(", ")}`);
+  } else if (task === "response" || task === "stern_check") {
+    const rows = $("k_text").value.split("\n").map(nums).filter(r => r.length >= 3);
+    L.push(`  nk = ${rows.length}`);
+    L.push(`  klist = ${rows.map(r => r.slice(0, 3).join(",")).join(",  ")}`);
+    if (task === "response") {
+      L.push(`  nshow = ${parseInt($("nshow").value) || 4}`);
+      L.push(`  layer_gap = ${parseFloat($("layer_gap").value) || 2.5}`);
+    } else L.push(`  nwin = ${parseInt($("nwin").value) || 16}`);
+  } else if (task === "berrymap") {
+    L.push(`  kvalley = ${nums($("kvalley").value).slice(0, 3).join(", ")}`);
+    L.push(`  map_n = ${parseInt($("map_n").value) || 81}`);
+    L.push(`  chern_n = ${parseInt($("chern_n").value) || 48}`);
+  }
+  L.push(`  out_prefix = ${q($("out_prefix").value || "skal")}`);
+  L.push("/");
+  $("nml").textContent = L.join("\n") + "\n";
+}
+["task", "out_prefix", "geometry", "skf_prefix", "skf_separator", "skf_suffix", "soc", "xi_unit", "npts", "grid",
+ "path_text", "k_text", "nshow", "nwin", "layer_gap", "kvalley", "map_n", "chern_n", "potential_file"]
+  .forEach(id => $(id).addEventListener("input", build));
+$("copy").onclick = async () => {
+  const txt = $("nml").textContent;
+  try { await navigator.clipboard.writeText(txt); $("copy-msg").textContent = "Copied. Save it as skal.in next to your gen file."; }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents($("nml"));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    $("copy-msg").textContent = "Text selected: press Ctrl/Cmd+C to copy.";
+  }
+};
+
+/* ------------------------------------------------------------------ parsers */
+const data = { bands: null, response: null, optical: null, berry: null, names: {} };
+function parseBands(txt) {
+  const lines = txt.split("\n");
+  const ef = parseFloat((txt.match(/E_F\(eV\)\s*=\s*(\S+)/) || [])[1] || "0");
+  const ns = parseInt((txt.match(/nstates\s*=\s*(\d+)/) || [])[1] || "0");
+  const soc = /soc\s*=\s*T/.test(txt);
+  const ticks = [];
+  const tl = lines.find(l => l.startsWith("# ticks:"));
+  if (tl) tl.replace("# ticks:", "").trim().split(/\s+/).forEach(t => { const [l, v] = t.split("="); ticks.push({ label: l, x: parseFloat(v) }); });
+  const x = [], E = [], S = [];
+  for (const l of lines) {
+    if (!l.trim() || l.startsWith("#")) continue;
+    const v = l.trim().split(/\s+/).map(Number);
+    x.push(v[0]); E.push(v.slice(1, 1 + ns)); if (soc) S.push(v.slice(1 + ns, 1 + 2 * ns));
+  }
+  return { ef, ns, soc, ticks, x, E, S };
+}
+function parseTable(txt) {
+  return txt.split("\n").filter(l => l.trim() && !l.startsWith("#")).map(l => l.trim().split(/\s+/).map(Number));
+}
+function parseBerry(txt) {
+  const rows = parseTable(txt);
+  const K = (txt.match(/K =\s*(\S+)\s+(\S+)\s+(\S+)/) || []).slice(1).map(Number);
+  return { rows, K };
+}
+function ingest(name, txt) {
+  if (/# SKAL bands/.test(txt)) { data.bands = parseBands(txt); data.names.bands = name; }
+  else if (/# SKAL response/.test(txt)) { data.response = parseTable(txt); data.names.response = name; selV = selC = null; }
+  else if (/#\s*k\s+v\s+c/.test(txt)) { data.optical = parseTable(txt); data.names.optical = name; }
+  else if (/# SKAL Berry/.test(txt)) { data.berry = parseBerry(txt); data.names.berry = name; }
+  else return false;
+  return true;
+}
+
+/* ------------------------------------------------------------------ file loading */
+let usingExample = true;
+function loadFiles(files) {
+  const list = [...files];
+  let pending = list.length;
+  list.forEach(f => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      if (ingest(f.name, rd.result) && usingExample) { usingExample = false; }
+      if (--pending === 0) { renderLoaded(); redrawAll(); }
+    };
+    rd.readAsText(f);
+  });
+}
+$("files").onchange = (e) => loadFiles(e.target.files);
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); loadFiles(e.dataTransfer.files); });
+function renderLoaded() {
+  const c = $("loaded");
+  c.innerHTML = "";
+  if (usingExample) { c.innerHTML = `<span class="chip example">Example data, synthetic test parameters</span>`; return; }
+  Object.values(data.names).forEach(n => { const s = document.createElement("span"); s.className = "chip"; s.textContent = n; c.appendChild(s); });
+}
+
+/* ------------------------------------------------------------------ canvas helpers */
+function setupCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.height / (cv._dpr || 1) || 400;
+  cv._h = cv._h || cv.getAttribute("height") * 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(cv._h * dpr); cv.style.height = cv._h + "px"; cv._dpr = dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w, h: cv._h };
+}
+function mixSpin(s) {           // s in [-1, 1] -> colour between spin-down and spin-up
+  const up = hex(css("--up")), dn = hex(css("--down")), z = hex(css("--zero"));
+  const t = Math.max(-1, Math.min(1, s));
+  const a = t >= 0 ? z.map((c, i) => c + (up[i] - c) * t) : z.map((c, i) => c + (dn[i] - c) * (-t));
+  return `rgb(${a.map(Math.round).join(",")})`;
+}
+function hex(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+const greek = (l) => (l.toUpperCase() === "G" || /gamma/i.test(l)) ? "Γ" : l;
+
+/* ------------------------------------------------------------------ band plot */
+function drawBands() {
+  const B = data.bands, cv = $("bands-canvas");
+  const { g, w, h } = setupCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  if (!B) return;
+  const emin = parseFloat($("emin").value), emax = parseFloat($("emax").value);
+  const m = { l: 52, r: 14, t: 12, b: 34 };
+  const X = (x) => m.l + (x - B.x[0]) / (B.x[B.x.length - 1] - B.x[0]) * (w - m.l - m.r);
+  const Y = (e) => m.t + (emax - e) / (emax - emin) * (h - m.t - m.b);
+  g.font = `12px ${css("--font-ui")}`; g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  const step = (emax - emin) > 8 ? 2 : (emax - emin) > 3 ? 1 : 0.5;
+  for (let e = Math.ceil(emin / step) * step; e <= emax + 1e-9; e += step) {
+    g.beginPath(); g.moveTo(m.l, Y(e)); g.lineTo(w - m.r, Y(e)); g.stroke();
+    g.textAlign = "right"; g.textBaseline = "middle"; g.fillText((Math.abs(e) < 1e-9 ? 0 : e).toFixed(step < 1 ? 1 : 0), m.l - 8, Y(e));
+  }
+  B.ticks.forEach(t => {
+    g.strokeStyle = css("--muted"); g.beginPath(); g.moveTo(X(t.x), m.t); g.lineTo(X(t.x), h - m.b); g.stroke();
+    g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = css("--ink"); g.fillText(greek(t.label), X(t.x), h - m.b + 8);
+  });
+  g.save(); g.translate(14, (h - m.b + m.t) / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillStyle = css("--muted");
+  g.fillText("E − E_F (eV)", 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(m.l, m.t, w - m.l - m.r, h - m.t - m.b); g.clip();
+  g.setLineDash([4, 4]); g.strokeStyle = css("--muted"); g.beginPath(); g.moveTo(m.l, Y(0)); g.lineTo(w - m.r, Y(0)); g.stroke(); g.setLineDash([]);
+  const colour = $("spincolor").checked && B.soc;
+  for (let b = 0; b < B.ns; b++) {
+    if (!colour) {
+      g.strokeStyle = css("--accent"); g.lineWidth = 1.6; g.beginPath();
+      B.x.forEach((x, i) => { const y = Y(B.E[i][b] - B.ef); i ? g.lineTo(X(x), y) : g.moveTo(X(x), y); }); g.stroke();
+    } else {
+      g.lineWidth = 2.2;
+      for (let i = 1; i < B.x.length; i++) {
+        g.strokeStyle = mixSpin(0.5 * (B.S[i][b] + B.S[i - 1][b]));
+        g.beginPath(); g.moveTo(X(B.x[i - 1]), Y(B.E[i - 1][b] - B.ef)); g.lineTo(X(B.x[i]), Y(B.E[i][b] - B.ef)); g.stroke();
+      }
+    }
+  }
+  g.restore();
+  $("bands-legend").innerHTML = (colour
+    ? `<span><span class="spin" style="background:${css("--up")}"></span>⟨σ<sub>z</sub>⟩ = +1</span><span><span class="spin" style="background:${css("--down")}"></span>⟨σ<sub>z</sub>⟩ = −1</span>`
+    : "") + `<span class="mono">E_F = ${B.ef.toFixed(4)} eV · ${B.ns} states${B.soc ? " · SOC" : ""}</span>`;
+}
+
+/* ------------------------------------------------------------------ response + g_X */
+let selV = null, selC = null;
+function drawResponse() {
+  const R = data.response, t = $("resp-table");
+  if (!R) { t.innerHTML = ""; $("gx").innerHTML = ""; return; }
+  const nl = R[0].length - 8;
+  let html = `<thead><tr><th style="text-align:left">State</th><th>E (eV)</th><th>L<sub>itin</sub></th><th>L<sub>atom</sub></th><th>Σ</th><th>g</th><th>Ω (Å²)</th>${Array.from({ length: nl }, (_, i) => `<th>Layer ${i + 1}</th>`).join("")}</tr></thead><tbody>`;
+  const ks = [...new Set(R.map(r => r[0]))];
+  ks.forEach(k => {
+    html += `<tr><td class="kgroup" colspan="${7 + nl}">k-point ${k}</td></tr>`;
+    R.filter(r => r[0] === k).forEach((r, j, arr) => {
+      const idx = R.indexOf(r);
+      const isGap = j < arr.length - 1 && r[1] > 0 && arr[j + 1][1] <= 0;
+      const cls = [idx === selV ? "sel-v" : "", idx === selC ? "sel-c" : "", isGap ? "gap" : ""].join(" ");
+      const lab = r[1] > 0 ? `c${r[1] > 1 ? "+" + (r[1] - 1) : ""}` : `v${r[1] < 0 ? r[1] : ""}`;
+      html += `<tr data-i="${idx}" class="${cls}"><td style="text-align:left"><span class="spin" style="background:${mixSpin(r[5])}"></span>${lab}</td>
+        <td>${r[2].toFixed(4)}</td><td>${r[3].toFixed(3)}</td><td>${r[4].toFixed(3)}</td><td>${r[5].toFixed(3)}</td>
+        <td><b>${r[6].toFixed(3)}</b></td><td>${r[7].toFixed(3)}</td>${r.slice(8).map(v => `<td>${v.toFixed(2)}</td>`).join("")}</tr>`;
+    });
+  });
+  t.innerHTML = html + "</tbody>";
+  t.querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => {
+    const i = +tr.dataset.i;
+    if (R[i][1] > 0) selC = i; else selV = i;
+    drawResponse();
+  });
+  const gx = $("gx");
+  if (selV === null || selC === null) {
+    gx.innerHTML = `<div><span>Exciton g-factor</span><b>–</b><span>select a valence (v) and a conduction (c) row</span></div>`;
+    return;
+  }
+  const v = R[selV], c = R[selC];
+  const g = 2 * (c[6] - v[6]), gi = 2 * (c[3] - v[3]), ga = 2 * (c[4] - v[4]), gs = 2 * (c[5] - v[5]);
+  const sameK = v[0] === c[0], sameSpin = Math.sign(v[5]) === Math.sign(c[5]);
+  gx.innerHTML = `<div><span>g<sub>X</sub> = 2(g<sub>c</sub> − g<sub>v</sub>)</span><b>${g.toFixed(3)}</b><span>${sameK ? "" : "different k-points · "}${sameSpin ? "same spin (bright)" : "opposite spin (dark)"}</span></div>
+    <div><span>Atomic only</span><b>${ga.toFixed(3)}</b><span>2(L<sub>atom,c</sub> − L<sub>atom,v</sub>)</span></div>
+    <div><span>Itinerant part</span><b>${gi.toFixed(3)}</b><span>2(L<sub>itin,c</sub> − L<sub>itin,v</sub>)</span></div>
+    <div><span>Spin part</span><b>${gs.toFixed(3)}</b><span>2(Σ<sub>c</sub> − Σ<sub>v</sub>)</span></div>`;
+}
+
+function drawOptical() {
+  const O = data.optical, t = $("opt-table");
+  if (!O) { t.innerHTML = ""; return; }
+  let html = `<thead><tr><th>k</th><th>v → c</th><th>ΔE (eV)</th><th>|P₊|²</th><th>|P₋|²</th><th>η</th></tr></thead><tbody>`;
+  O.forEach(r => {
+    const eta = r[6];
+    const col = mixSpin(eta);
+    html += `<tr><td>${r[0]}</td><td>${r[1]} → ${r[2]}</td><td>${r[3].toFixed(4)}</td><td>${r[4].toExponential(2)}</td><td>${r[5].toExponential(2)}</td>
+      <td><span class="spin" style="background:${col}"></span>${eta.toFixed(3)}</td></tr>`;
+  });
+  t.innerHTML = html + "</tbody>";
+}
+
+/* ------------------------------------------------------------------ Berry map */
+function drawBerry() {
+  const Bm = data.berry, cv = $("berry-canvas");
+  const { g, w, h } = setupCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  if (!Bm) return;
+  const col = +$("berry-col").value;
+  const rows = Bm.rows;
+  const kx = [...new Set(rows.map(r => r[0]))].sort((a, b) => a - b), ky = [...new Set(rows.map(r => r[1]))].sort((a, b) => a - b);
+  const nx = kx.length, ny = ky.length;
+  const vals = rows.map(r => r[col]);
+  const sorted = vals.map(Math.abs).sort((a, b) => a - b);
+  const lim = sorted[Math.floor(0.995 * (sorted.length - 1))] || 1;
+  const cb = 70, m = { l: 48, r: cb + 20, t: 10, b: 36 };
+  const side = Math.min(w - m.l - m.r, h - m.t - m.b);
+  const x0 = m.l, y0 = m.t;
+  const cw = side / nx, ch = side / ny;
+  const mapCol = (v) => mixSpin(Math.max(-1, Math.min(1, v / lim)));
+  rows.forEach(r => {
+    const i = kx.indexOf(r[0]), j = ky.indexOf(r[1]);
+    g.fillStyle = mapCol(r[col]);
+    g.fillRect(x0 + i * cw, y0 + (ny - 1 - j) * ch, cw + 0.6, ch + 0.6);
+  });
+  g.strokeStyle = css("--line"); g.strokeRect(x0, y0, side, side);
+  g.fillStyle = css("--muted"); g.font = `12px ${css("--font-ui")}`;
+  g.textAlign = "center"; g.textBaseline = "top";
+  [0, 0.5, 1].forEach(f => g.fillText((kx[0] + f * (kx[nx - 1] - kx[0])).toFixed(2), x0 + f * side, y0 + side + 6));
+  g.fillText("k_x (1/Å)", x0 + side / 2, y0 + side + 20);
+  g.textAlign = "right"; g.textBaseline = "middle";
+  [0, 0.5, 1].forEach(f => g.fillText((ky[0] + f * (ky[ny - 1] - ky[0])).toFixed(2), x0 - 6, y0 + side - f * side));
+  const bx = x0 + side + 24, bh = side;
+  for (let p = 0; p < bh; p++) { g.fillStyle = mapCol(lim * (1 - 2 * p / bh)); g.fillRect(bx, y0 + p, 14, 1.5); }
+  g.strokeStyle = css("--line"); g.strokeRect(bx, y0, 14, bh);
+  g.fillStyle = css("--muted"); g.textAlign = "left";
+  [[lim, 0], [0, bh / 2], [-lim, bh]].forEach(([v, y]) => g.fillText(v.toPrecision(3), bx + 20, y0 + y));
+  g.fillText("Å²", bx + 20, y0 + bh / 4);
+  const K = Bm.K.length ? `K = (${Bm.K.map(v => v.toFixed(3)).join(", ")}) defines the window. ` : "";
+  $("berry-info").textContent = `${K}${nx} × ${ny} points; colour scale clipped at the 99.5th percentile, ±${lim.toPrecision(3)} Å².`;
+}
+
+function redrawAll() { drawBands(); drawResponse(); drawOptical(); drawBerry(); }
+["emin", "emax", "spincolor"].forEach(id => $(id).addEventListener("input", drawBands));
+$("berry-col").addEventListener("input", drawBerry);
+window.addEventListener("resize", () => { if (!$("view-results").hidden) redrawAll(); });
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+if (mq.addEventListener) mq.addEventListener("change", () => setTimeout(redrawAll, 30));
+new MutationObserver(() => setTimeout(redrawAll, 30)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* ------------------------------------------------------------------ start */
+Object.entries(EXAMPLE).forEach(([name, txt]) => ingest(name, txt));
+renderSpecies(); build(); renderLoaded();
+let startTab = "input";
+try { startTab = localStorage.getItem("skal-tab") || "input"; } catch (e) {}
+showTab(startTab);
+</script>

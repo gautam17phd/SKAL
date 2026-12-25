@@ -1,0 +1,22 @@
+! Twisted MoS2/MoSe2 (225 atoms, R+16.1 deg) with self-consistent charges, then the g-factor response.
+! Dense diagonalisation: 2550 states. Use mpirun for several k-points.
+&skal_input
+  task = 'response'
+  scc_first = .true.                 ! converge SCC charges (Gamma-point grid below) before the response
+  kgrid = 1, 1, 1                    ! 225-atom cell: Gamma is usually enough; 2, 2, 1 to check
+  temperature = 300
+  geometry = 'MoS2_MoSe2_R+16.10_225at.gen'
+  skf_prefix = 'qn13-main/'
+  species = 'Mo', 'S', 'Se'
+  lmax = 'd', 'p', 'p'
+  soc = .true.
+  soc_xi(:,1) = 0, 0, 0.00339, 0
+  soc_xi(:,2) = 0, 0.00292, 0, 0
+  soc_xi(:,3) = 0, 0.01263, 0, 0
+  nk = 1
+  klist = 0, 0, 0
+  nshow = 8
+  layer_gap = 2.5
+  out_prefix = 'R16_225_scc'
+  verbose = 1
+/

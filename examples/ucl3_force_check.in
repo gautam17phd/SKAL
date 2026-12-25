@@ -1,0 +1,9 @@
+! Analytic forces against finite differences (any molecule; useful when trying a new SK set)
+&skal_input
+  task = 'force_check'
+  geometry = 'ucl3.gen'
+  skf_prefix = '/path/to/your/actinide/skfiles/'
+  species = 'U', 'Cl'
+  lmax = 'f', 'p'
+  temperature = 500
+/

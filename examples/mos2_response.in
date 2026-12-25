@@ -1,0 +1,16 @@
+! Band-edge orbital moments, g-factors, Berry curvature and optics at K and K' (qn13 + SOC)
+&skal_input
+  task = 'response'
+  geometry = 'mos2.gen'
+  skf_prefix = 'qn13-main/'
+  species = 'Mo', 'S'
+  lmax = 'd', 'p'
+  soc = .true.
+  soc_xi(:,1) = 0, 0, 0.00339, 0
+  soc_xi(:,2) = 0, 0.00292, 0, 0
+  nk = 2
+  klist = 0.333333333333333,-0.333333333333333,0,  -0.333333333333333,0.333333333333333,0
+  nshow = 4
+  out_prefix = 'mos2'
+  verbose = 1
+/

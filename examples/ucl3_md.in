@@ -1,0 +1,18 @@
+! Molecular dynamics of UCl3 at 600 K (Nose-Hoover chain) on the SCC-DFTB surface.
+! Copy the SK and spin/SOC settings from ucl3_opt.in; start from the optimised geometry (ucl3_opt.gen).
+&skal_input
+  task = 'md'
+  geometry = 'ucl3_opt.gen'           ! from ucl3_opt.in
+  skf_prefix = '/path/to/your/actinide/skfiles/'
+  species = 'U', 'Cl'
+  lmax = 'f', 'p'
+  temperature = 500                 ! electronic temperature (K)
+  scc_tol = 1e-8                    ! tight SCC for energy conservation
+  md_thermostat = 'nose-hoover'
+  md_temp = 600                     ! K (initial velocities and bath)
+  md_tau = 100                      ! fs
+  md_dt = 1.0                       ! fs (Cl, U are heavy; use 0.5 fs with H)
+  md_steps = 5000
+  md_print = 10
+  out_prefix = 'ucl3_md'
+/
