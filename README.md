@@ -1,10 +1,7 @@
 # SKAL — Slater–Koster Atomistic Library
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/skal_horn_polished_darkbg.png">
-    <img src="docs/logo/skal_horn_polished.png" alt="SKÅL: Slater–Koster Atomistic Library" width="600">
-  </picture>
+  <img src="docs/logo/skal_ascii.png" alt="SKÅL: Slater–Koster Atomistic Library" width="700">
 </p>
 
 SKAL is a Fortran 2008 + MPI code for density-functional tight binding (DFTB) with spin–orbit
